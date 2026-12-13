@@ -8,7 +8,7 @@ export const SITE_URL = "https://blinktransai.pages.dev";
 export const RELEASES_URL = "https://github.com/kjw10926/blink-releases/releases";
 export const ISSUES_URL = "https://github.com/kjw10926/blink-releases/issues";
 /** 문의 이메일. 비워 두면 GitHub Issues 링크만 보인다. */
-export const CONTACT_EMAIL = "";
+export const CONTACT_EMAIL = "blinktransai@gmail.com";
 
 const ko = {
   nav: { features: "기능 소개", modes: "3가지 모드", privacy: "프라이버시", faq: "FAQ", download: "macOS 무료 다운로드", menu: "메뉴 열기", closeMenu: "메뉴 닫기" },
