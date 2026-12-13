@@ -1,0 +1,1 @@
+{ "data": { "tables": ["launch_signup", "inquiry"] }, "secrets": ["ADMIN_TOKEN"] }
