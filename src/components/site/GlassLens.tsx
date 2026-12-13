@@ -9,14 +9,14 @@ export default function GlassLens() {
   useEffect(() => {
     const el = demo.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      const id = window.setTimeout(() => setOn(true), 700);
-      return () => clearTimeout(id);
+      timer = window.setTimeout(() => setOn(true), 700);
     }, { threshold: 0.6 });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); clearTimeout(timer); };
   }, []);
   return (
     <section className="border-y border-line bg-surface">

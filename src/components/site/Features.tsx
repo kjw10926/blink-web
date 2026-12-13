@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../i18n";
 import { BlinkMark, Kbd, SectionHead, Switch } from "./ui";
 
@@ -28,10 +28,20 @@ export default function Features() {
   }, []);
   const flip = tick % 2 === 0;
   const [typed, setTyped] = useState(0);
+  const ocrRef = useRef<HTMLDivElement>(null);
+  const [ocrVisible, setOcrVisible] = useState(false);
   useEffect(() => {
+    const el = ocrRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOcrVisible(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!ocrVisible) return;
     const id = window.setInterval(() => setTyped((n) => (n >= u.ocrText.length + 6 ? 0 : n + 1)), 110);
     return () => clearInterval(id);
-  }, [u.ocrText]);
+  }, [u.ocrText, ocrVisible]);
 
   const uis = [
     <div key="1" className="flex flex-col items-center gap-3">
@@ -68,7 +78,7 @@ export default function Features() {
       <div className={`flex items-center gap-2 text-[0.82rem] transition-opacity duration-300 ${flip ? "opacity-40" : "opacity-100"}`}><Chip>{u.detectB[0]}</Chip><span className="text-ink-3">→</span><Chip tone="accent">{u.detectB[1]}</Chip></div>
       <span className="mt-1 text-[0.7rem] text-ink-3">{u.autoDetect}</span>
     </div>,
-    <div key="6" className="flex w-full max-w-[280px] items-center gap-4">
+    <div key="6" ref={ocrRef} className="flex w-full max-w-[280px] items-center gap-4">
       <div className="relative h-20 w-24 flex-none overflow-hidden rounded-md border border-line bg-[repeating-linear-gradient(0deg,#F3F1EC_0_6px,#E9E6DF_6px_8px)]">
         <span className="scanline absolute left-0 right-0 h-px bg-accent shadow-[0_0_8px_1px_rgba(63,74,120,0.45)]" />
       </div>

@@ -2,17 +2,26 @@ import { createContext, use, useEffect, useState, type ReactNode } from "react";
 
 export type Lang = "ko" | "en";
 
-export const DOWNLOAD_URL = "https://github.com/kjw10926/blink-releases/releases/download/v0.1.0/Blink-0.1.0.dmg";
+export const DOWNLOAD_URL = "https://github.com/kjw10926/blink-releases/releases/download/v0.1.1/Blink-0.1.1.dmg";
 export const APP_SETTINGS_URL = "blink://settings";
+export const SITE_URL = "https://blinktransai.pages.dev";
+export const RELEASES_URL = "https://github.com/kjw10926/blink-releases/releases";
+export const ISSUES_URL = "https://github.com/kjw10926/blink-releases/issues";
+/** 문의 이메일. 비워 두면 GitHub Issues 링크만 보인다. */
+export const CONTACT_EMAIL = "";
 
 const ko = {
-  nav: { features: "기능 소개", modes: "3가지 모드", privacy: "프라이버시", download: "macOS 무료 다운로드" },
+  nav: { features: "기능 소개", modes: "3가지 모드", privacy: "프라이버시", faq: "FAQ", download: "macOS 무료 다운로드", menu: "메뉴 열기", closeMenu: "메뉴 닫기" },
   hero: {
     headline: ["화면 위 모든 언어를,", "시선 그대로."],
     sub: "Option 키 두 번이면 충분합니다. 맥 화면, 영상, 음성까지 문맥에 맞게 자연스럽게 번역하는 유료급 무료 macOS 앱.",
     cta: "macOS용 Blink 무료 다운로드",
-    ctaNote: "Apple Silicon & Intel · macOS 14 이상",
+    ctaNote: "Apple Silicon (M1 이상) · macOS 14 이상",
     explore: "기능 살펴보기 ↓",
+    notMac: "지금 맥이 아니신가요?",
+    copyLink: "링크 복사하기",
+    copied: "링크가 복사되었어요",
+    keyHint: "키보드의 Option(Alt)을 두 번 톡톡 눌러도 실행돼요",
     tryButton: "Option 두 번 누르기 체험",
     tryAgain: "다시 보기",
     translating: "번역 중",
@@ -102,32 +111,61 @@ const ko = {
   },
   cta: {
     headline: "지금 맥에서 바로 써보세요.",
-    sub: "macOS 14 Sonoma 이상 지원 · 설치 후 10초 만에 시작",
+    sub: "macOS 14 Sonoma 이상 · Apple Silicon (M1 이상) · 설치 후 10초 만에 시작",
     button: "Blink 무료 다운로드 (.dmg)",
   },
-  footer: { copyright: "© 2026 BlinkTrans AI · blinktransai.pages.dev", links: ["릴리즈 노트", "단축키 가이드", "문의하기"], installed: "이미 설치하셨나요?", openApp: "Blink 설정 열기" },
+  footer: { copyright: "© 2026 BlinkTrans AI · blinktransai.pages.dev", releases: "릴리스 노트", issues: "버그 제보 / 문의", email: "이메일 문의", faq: "자주 묻는 질문", privacy: "개인정보 안내", installed: "이미 설치하셨나요?", openApp: "Blink 설정 열기", openAppNote: "앱이 설치되어 있지 않으면 반응하지 않습니다" },
+  guide: {
+    eyebrow: "Quick start",
+    headline: "설치 후 3분이면 준비 끝.",
+    body: "처음 한 번만 하면 됩니다. 이후에는 메뉴바에서 Option 두 번이면 바로 번역돼요.",
+    minutes: "약 3분",
+    steps: [
+      { title: "권한 허용", body: "시스템 설정 → 개인정보 보호 및 보안에서 화면 기록과 손쉬운 사용에 Blink를 켜고, 앱을 한 번 다시 실행합니다.", ui: ["화면 기록", "손쉬운 사용"] },
+      { title: "엔진 선택 또는 API 키 입력", body: "기본 무료 로컬 엔진을 그대로 쓰거나, 설정 → 엔진에서 본인의 API 키(BAZE, OpenAI, Gemini, Claude)를 붙여 넣습니다.", ui: ["로컬 엔진 (무료)", "BAZE", "OpenAI", "Gemini", "Claude"] },
+      { title: "단축키 맞춤설정", body: "기본은 Option 더블 탭입니다. 설정 → 단축키에서 녹화 버튼을 누르고 원하는 조합을 누르면 바뀝니다.", ui: ["⌥", "⌥"] },
+      { title: "언어 변경", body: "기본은 영어·일본어·중국어 → 한국어, 한국어 → 영어 자동 감지입니다. 설정 → 언어에서 번역될 언어를 바꿀 수 있습니다.", ui: ["자동 감지", "한국어"] },
+    ],
+    settingsTitle: "설정",
+    done: "준비 완료 — 이제 아무 화면에서나 ⌥⌥",
+  },
+  faq: {
+    eyebrow: "FAQ",
+    headline: "설치와 사용, 자주 묻는 질문",
+    items: [
+      { q: "처음 실행할 때 \"확인되지 않은 개발자\" 경고창이 뜨면 어떻게 하나요?", a: "Finder에서 Blink 아이콘을 우클릭(또는 Control + 클릭) → 열기를 누르면 됩니다. 그래도 안 열리면 시스템 설정 → 개인정보 보호 및 보안으로 내려가 \"그래도 열기\"를 한 번만 눌러 주세요. 이후에는 다시 묻지 않습니다." },
+      { q: "번역이 안 될 때 권한은 어떻게 설정하나요?", a: "시스템 설정 → 개인정보 보호 및 보안에서 \"화면 기록\"과 \"손쉬운 사용\" 두 항목에 Blink를 켜 주세요. 화면 기록은 화면의 글자를 읽기 위해, 손쉬운 사용은 Option 더블 탭 같은 단축키를 받기 위해 필요합니다. 켠 뒤에는 Blink를 완전히 종료했다가 다시 실행해 주세요." },
+      { q: "정말 무료인가요? AI 번역 엔진은 어떻게 연결하나요?", a: "네, Blink 자체는 구독료가 없습니다. 기본으로 들어 있는 무료 로컬 엔진을 그대로 쓰거나, 더 자연스러운 번역을 원하면 설정창에 본인의 API 키(BAZE, OpenAI, Google Gemini, Anthropic Claude)를 직접 넣어 쓰는 방식입니다. 키는 맥 안에만 저장되고, 비용은 해당 서비스에 쓴 만큼만 냅니다." },
+      { q: "내 화면 내용이 외부 서버에 저장되나요?", a: "아니요. 화면 캡처와 OCR은 맥 안에서 온디바이스로 처리됩니다. 외부 AI 엔진을 직접 연결한 경우에만 번역할 문장이 그 서비스로 전송되며, Blink는 화면이나 번역 기록을 별도 서버에 저장하지 않습니다." },
+    ],
+  },
   modal: {
     title: "다운로드를 시작했어요",
-    version: "Blink 0.1.0 · macOS 14 이상 · Apple Silicon & Intel",
+    version: "Blink 0.1.1 · macOS 14 이상 · Apple Silicon (M1 이상)",
     guideTitle: "처음 실행할 때 macOS 보안 창이 뜨면",
     guide: "앱 아이콘을 우클릭 → 열기(또는 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기)를 한 번만 눌러주세요.",
-    steps: ["내려받은 Blink-0.1.0.dmg를 열고 Blink를 응용 프로그램 폴더로 끌어다 놓기", "Blink 아이콘을 우클릭 → 열기", "메뉴바에 눈 모양 아이콘이 뜨면 Option을 두 번 눌러 시작"],
+    steps: ["내려받은 Blink-0.1.1.dmg를 열고 Blink를 응용 프로그램 폴더로 끌어다 놓기", "Blink 아이콘을 우클릭 → 열기", "메뉴바에 눈 모양 아이콘이 뜨면 Option을 두 번 눌러 시작"],
     retry: "다운로드가 시작되지 않았나요?",
     retryLink: "다시 내려받기",
     close: "닫기",
+    closeX: "닫기",
   },
 };
 
 export type Dict = typeof ko;
 
 const en: Dict = {
-  nav: { features: "Features", modes: "Three modes", privacy: "Privacy", download: "Free for macOS" },
+  nav: { features: "Features", modes: "Three modes", privacy: "Privacy", faq: "FAQ", download: "Free for macOS", menu: "Open menu", closeMenu: "Close menu" },
   hero: {
     headline: ["Every language on your screen,", "quietly translated."],
     sub: "Two taps of Option is all it takes. A free macOS app that translates your screen, video and audio in context, with paid-app polish.",
     cta: "Download Blink for macOS",
-    ctaNote: "Apple Silicon & Intel · macOS 14 or later",
+    ctaNote: "Apple Silicon (M1 or later) · macOS 14 or later",
     explore: "See what it does ↓",
+    notMac: "Not on a Mac right now?",
+    copyLink: "Copy the link",
+    copied: "Link copied",
+    keyHint: "Or double-tap Option (Alt) on your keyboard",
     tryButton: "Try double-tapping Option",
     tryAgain: "Play again",
     translating: "Translating",
@@ -217,19 +255,44 @@ const en: Dict = {
   },
   cta: {
     headline: "Try it on your Mac today.",
-    sub: "macOS 14 Sonoma or later · running in 10 seconds",
+    sub: "macOS 14 Sonoma or later · Apple Silicon (M1 or later) · running in 10 seconds",
     button: "Download Blink (.dmg)",
   },
-  footer: { copyright: "© 2026 BlinkTrans AI · blinktransai.pages.dev", links: ["Release notes", "Shortcut guide", "Contact"], installed: "Already installed?", openApp: "Open Blink settings" },
+  footer: { copyright: "© 2026 BlinkTrans AI · blinktransai.pages.dev", releases: "Release notes", issues: "Report a bug / Contact", email: "Email", faq: "FAQ", privacy: "Privacy", installed: "Already installed?", openApp: "Open Blink settings", openAppNote: "Nothing happens if the app isn't installed" },
+  guide: {
+    eyebrow: "Quick start",
+    headline: "Ready in three minutes after install.",
+    body: "You only do this once. After that, two taps of Option from the menu bar is all it takes.",
+    minutes: "About 3 min",
+    steps: [
+      { title: "Allow permissions", body: "In System Settings → Privacy & Security, turn Blink on under Screen Recording and Accessibility, then open the app again.", ui: ["Screen Recording", "Accessibility"] },
+      { title: "Pick an engine or paste an API key", body: "Keep the free local engine, or go to Settings → Engine and paste your own key (BAZE, OpenAI, Gemini, Claude).", ui: ["Local engine (free)", "BAZE", "OpenAI", "Gemini", "Claude"] },
+      { title: "Customize the shortcut", body: "The default is an Option double tap. In Settings → Shortcut, press Record and type the combination you want.", ui: ["⌥", "⌥"] },
+      { title: "Change languages", body: "By default English, Japanese and Chinese go to Korean, and Korean goes to English. Change the target in Settings → Language.", ui: ["Auto-detect", "English"] },
+    ],
+    settingsTitle: "Settings",
+    done: "All set — ⌥⌥ on any screen",
+  },
+  faq: {
+    eyebrow: "FAQ",
+    headline: "Installing and using Blink",
+    items: [
+      { q: "macOS says the developer can't be verified on first launch. What do I do?", a: "In Finder, right-click (or Control-click) the Blink icon and choose Open. If it still won't open, go to System Settings → Privacy & Security, scroll down and click \"Open Anyway\" once. macOS won't ask again." },
+      { q: "Translation isn't working. Which permissions do I need?", a: "In System Settings → Privacy & Security, turn Blink on under both \"Screen Recording\" and \"Accessibility\". Screen Recording lets Blink read the text on screen; Accessibility lets it receive shortcuts like the Option double tap. Then quit Blink fully and open it again." },
+      { q: "Is it really free? How do I connect an AI engine?", a: "Yes, Blink itself has no subscription. Use the built-in free local engine as is, or for more natural results paste your own API key (BAZE, OpenAI, Google Gemini, Anthropic Claude) into Settings. The key stays on your Mac, and you pay only that provider for what you use." },
+      { q: "Is my screen content stored on a server?", a: "No. Screen capture and OCR run on-device, on your Mac. Only when you connect an external AI engine yourself is the text to translate sent to that service, and Blink never stores your screen or translation history on a server of its own." },
+    ],
+  },
   modal: {
     title: "Your download has started",
-    version: "Blink 0.1.0 · macOS 14 or later · Apple Silicon & Intel",
+    version: "Blink 0.1.1 · macOS 14 or later · Apple Silicon (M1 or later)",
     guideTitle: "If macOS shows a security warning on first launch",
     guide: "Right-click the app icon → Open (or System Settings → Privacy & Security → Open Anyway). You only need to do this once.",
-    steps: ["Open Blink-0.1.0.dmg and drag Blink into Applications", "Right-click the Blink icon → Open", "When the eye icon appears in the menu bar, double-tap Option"],
+    steps: ["Open Blink-0.1.1.dmg and drag Blink into Applications", "Right-click the Blink icon → Open", "When the eye icon appears in the menu bar, double-tap Option"],
     retry: "Download didn't start?",
     retryLink: "Download again",
     close: "Close",
+    closeX: "Close",
   },
 };
 

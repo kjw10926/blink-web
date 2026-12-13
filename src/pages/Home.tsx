@@ -5,7 +5,8 @@ import Hero from "../components/site/Hero";
 import Features from "../components/site/Features";
 import GlassLens from "../components/site/GlassLens";
 import Modes from "../components/site/Modes";
-import { DownloadModal, FinalCta, Footer, Promise as PromiseSection } from "../components/site/Closing";
+import Guide from "../components/site/Guide";
+import { DownloadModal, Faq, FinalCta, Footer, Promise as PromiseSection } from "../components/site/Closing";
 
 export default function Home() {
   const [modal, setModal] = useState(false);
@@ -20,6 +21,8 @@ export default function Home() {
           <GlassLens />
           <Modes />
           <PromiseSection />
+          <Guide />
+          <Faq />
           <FinalCta onDownload={openModal} />
         </main>
         <Footer />

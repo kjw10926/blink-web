@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DOWNLOAD_URL, useLang } from "../../i18n";
+import { DOWNLOAD_URL, SITE_URL, useLang } from "../../i18n";
 import { Kbd, MacWindow, MenuBar, PrimaryButton } from "./ui";
 
 type Phase = "idle" | "tap1" | "tap2" | "translating" | "done";
@@ -39,6 +39,35 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Real keyboard: two Option (Alt) taps within 400 ms run the demo.
+  useEffect(() => {
+    let last = 0;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Alt" || e.repeat) return;
+      const now = performance.now();
+      if (now - last < 400) { last = 0; play(); } else last = now;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [isMac, setIsMac] = useState(true);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const macLike = /Mac/.test(navigator.platform) || /Macintosh/.test(ua);
+    const iDevice = /iPhone|iPad|iPod/.test(ua) || navigator.maxTouchPoints > 1;
+    setIsMac(macLike && !iDevice);
+  }, []);
+  const [copied, setCopied] = useState(false);
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(SITE_URL); } catch {
+      const ta = document.createElement("textarea"); ta.value = SITE_URL; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    setCopied(true);
+    timers.current.push(window.setTimeout(() => setCopied(false), 2200));
+  }
+
   const pressed = phase === "tap1" || phase === "tap2";
   const lensOn = phase === "done";
   const busy = phase === "translating";
@@ -56,6 +85,16 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           <PrimaryButton href={DOWNLOAD_URL} onClick={onDownload} note={t.hero.ctaNote}>{t.hero.cta}</PrimaryButton>
           <a href="#features" className="text-[0.95rem] text-ink-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:underline">{t.hero.explore}</a>
         </div>
+        {!isMac && (
+          <div className="rise mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-ink-2" style={{ "--i": 3 } as React.CSSProperties}>
+            <span>{t.hero.notMac}</span>
+            <button type="button" onClick={copyLink} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 font-medium text-ink transition-colors duration-200 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.3" /><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" stroke="currentColor" strokeWidth="1.3" /></svg>
+              {t.hero.copyLink}
+            </button>
+            <span role="status" aria-live="polite" className={`text-accent transition-opacity duration-200 ${copied ? "opacity-100" : "opacity-0"}`}>{t.hero.copied}</span>
+          </div>
+        )}
       </div>
 
       <div ref={mock} className="rise relative mt-16 md:mt-24" style={{ "--i": 3 } as React.CSSProperties}>
@@ -100,7 +139,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             </div>
           </div>
         </div>
-        <p className={`mt-4 text-center text-[0.82rem] text-ink-3 transition-opacity duration-300 ${lensOn ? "opacity-100" : "opacity-0"}`}>{t.hero.tip}</p>
+        <p className="mt-4 text-center text-[0.82rem] text-ink-3">{lensOn ? t.hero.tip : <span className="hidden md:inline">{t.hero.keyHint}</span>}</p>
       </div>
     </section>
   );
