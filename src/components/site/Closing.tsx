@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { APP_SETTINGS_URL, CONTACT_EMAIL, DOWNLOAD_URL, ISSUES_URL, RELEASES_URL, useLang } from "../../i18n";
+import { APP_SETTINGS_URL, CONTACT_EMAIL, DOWNLOAD_URL, RELEASES_URL, useLang } from "../../i18n";
 import { PrimaryButton, SectionHead, Wordmark } from "./ui";
 
 export function Promise() {
@@ -98,7 +98,6 @@ export function Footer() {
         </div>
         <nav className="grid grid-cols-2 gap-x-10 gap-y-2.5 text-[0.86rem] text-ink-2 sm:flex sm:flex-wrap sm:gap-6" aria-label="footer">
           <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer" className={ext}>{t.footer.releases}</a>
-          <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className={ext}>{t.footer.issues}</a>
           {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`} className={ext}>{t.footer.email}</a>}
           <a href="#faq" className={ext}>{t.footer.faq}</a>
           <a href="#privacy" className={ext}>{t.footer.privacy}</a>
