@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
-  "download": "https://github.com/kjw10926/blink-releases/releases/download/v0.1.1/Blink-0.1.1.dmg",
-  "notes": "4단계 시작 튜토리얼 추가 및 투명 번역 렌즈 글꼴 크기 개선"
+  "version": "0.1.2",
+  "download": "https://github.com/kjw10926/blink-releases/releases/download/v0.1.2/Blink-0.1.2.dmg",
+  "notes": "공식 홈페이지 주소 통합, 바탕화면 아이콘 앱 지원, 권한 실시간 감지 수정 및 ChatGPT 표기 통일"
 }
